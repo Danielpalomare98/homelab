@@ -1,0 +1,37 @@
+# Jellyfin from anywhere through Tailscale: https://${TS_HOSTNAME}
+# Rendered by scripts/deploy-nginx.sh only when the certificate exists.
+
+# HTTP -> HTTPS
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${TS_HOSTNAME};
+    return 301 https://$host$request_uri;
+}
+
+server {
+    # Debian 12 ships Nginx 1.22, which uses this http2 syntax.
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name ${TS_HOSTNAME};
+
+    ssl_certificate     ${CERT_DIR}/${TS_HOSTNAME}.crt;
+    ssl_certificate_key ${CERT_DIR}/${TS_HOSTNAME}.key;
+    include snippets/ssl-params.conf;
+
+    client_max_body_size 20M;
+    include snippets/security-headers.conf;
+
+    location / {
+        proxy_pass http://127.0.0.1:${JELLYFIN_PORT};
+        include snippets/proxy-jellyfin.conf;
+    }
+
+    location /socket {
+        proxy_pass http://127.0.0.1:${JELLYFIN_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        include snippets/proxy-jellyfin.conf;
+    }
+}

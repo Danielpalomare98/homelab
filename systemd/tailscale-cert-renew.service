@@ -1,0 +1,8 @@
+[Unit]
+Description=Renew the Tailscale HTTPS certificate used by Nginx
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=${REPO_DIR}/scripts/renew-cert.sh

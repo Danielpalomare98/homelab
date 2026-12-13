@@ -1,0 +1,18 @@
+# Real configuration (keep only .env.example in Git)
+.env
+
+# Certificates and keys
+*.key
+*.crt
+*.pem
+
+# Rendered files and logs
+build/
+*.log
+
+# Editors / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

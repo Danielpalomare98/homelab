@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  shellcheck:
+    name: Lint shell scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run ShellCheck
+        run: find . -name '*.sh' -print0 | xargs -0 shellcheck -x
+
+  nginx:
+    name: Validate Nginx configuration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Nginx
+        run: sudo apt-get update && sudo apt-get install -y nginx gettext-base
+
+      - name: Use example settings and a test certificate
+        run: |
+          cp .env.example .env
+          sed -i 's|^CERT_DIR=.*|CERT_DIR=/tmp/certs|' .env
+          source .env
+          mkdir -p /tmp/certs
+          openssl req -x509 -nodes -newkey rsa:2048 -days 1 -subj "/CN=$TS_HOSTNAME" \
+            -keyout "/tmp/certs/$TS_HOSTNAME.key" -out "/tmp/certs/$TS_HOSTNAME.crt"
+
+      - name: Render templates and run nginx -t
+        run: sudo NGINX_TEST_CMD="nginx -t" ./scripts/deploy-nginx.sh

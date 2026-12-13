@@ -1,0 +1,25 @@
+# Jellyfin inside the home network: http://${LAN_SERVER_NAME}
+# Rendered by scripts/deploy-nginx.sh (variables in ${...} come from .env).
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name ${LAN_SERVER_NAME} _;
+
+    client_max_body_size 20M;
+    include snippets/security-headers.conf;
+
+    location / {
+        proxy_pass http://127.0.0.1:${JELLYFIN_PORT};
+        include snippets/proxy-jellyfin.conf;
+    }
+
+    # Live updates (WebSocket)
+    location /socket {
+        proxy_pass http://127.0.0.1:${JELLYFIN_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        include snippets/proxy-jellyfin.conf;
+    }
+}
