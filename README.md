@@ -1,4 +1,4 @@
-# 🏠 Homelab – Raspberry Pi 5 media server
+# Homelab – Raspberry Pi 5 media server
 
 ![CI](https://github.com/Danielpalomare98/homelab/actions/workflows/ci.yml/badge.svg)
 
@@ -11,10 +11,10 @@ Everything is installed with Bash scripts, so the whole server can be rebuilt fr
 ```mermaid
 flowchart LR
     subgraph Internet
-        P[📱 Phone / laptop<br/>with Tailscale]
+        P[ Phone / laptop<br/>with Tailscale]
     end
     subgraph Home["Home network (LAN)"]
-        L[💻 PC on the LAN]
+        L[ PC on the LAN]
         subgraph Pi["Raspberry Pi 5 · Debian 12"]
             FW[ufw firewall]
             N[Nginx<br/>:80 / :443]
@@ -40,12 +40,12 @@ More detail in [docs/architecture.md](docs/architecture.md).
 
 ## Features
 
-- 🔒 **No open ports on the router**: remote access only through the VPN ([why](docs/remote-access.md))
-- 🔐 **HTTPS** with a valid certificate, automatic HTTP → HTTPS redirect and HSTS
-- 🧱 **Firewall** with a deny-by-default policy
-- ♻️ **Safe deploys**: Nginx config is rendered from templates, checked with `nginx -t` and rolled back automatically if it fails
-- 🩺 **Health check** script for services, endpoints, CPU temperature, disk and memory
-- ✅ **CI with GitHub Actions**: ShellCheck on every script and `nginx -t` on the rendered config
+- **No open ports on the router**: remote access only through the VPN ([why](docs/remote-access.md))
+- **HTTPS** with a valid certificate, automatic HTTP → HTTPS redirect and HSTS
+- **Firewall** with a deny-by-default policy
+- **Safe deploys**: Nginx config is rendered from templates, checked with `nginx -t` and rolled back automatically if it fails
+- **Health check** script for services, endpoints, CPU temperature, disk and memory
+- **CI with GitHub Actions**: ShellCheck on every script and `nginx -t` on the rendered config
 
 ## Repository structure
 
